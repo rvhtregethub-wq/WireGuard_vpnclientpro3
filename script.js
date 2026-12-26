@@ -19,11 +19,7 @@ document.getElementById('promoButton').onclick = function() {
     window.location.href = 'https://t.me/vpnclientpro3';
 };
 
-document.getElementById('keepaliveInput')?.addEventListener('input', () => generateConfig());
-let currentSession = null;
-let serversList = [];
-let timerInterval = null;
-let serversByCountryCache = {};
+
 
 document.addEventListener('DOMContentLoaded', () => {
     checkCachedSession();
