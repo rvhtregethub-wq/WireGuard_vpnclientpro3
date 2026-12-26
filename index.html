@@ -1,649 +1,450 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ProtonVPN WireGuard Generator | @vpnclientpro3</title>
-  <style>
-    :root {
-      --bg: #050811;
-      --card: #0c1324;
-      --card-2: #0a1020;
-      --border: #1b2847;
-      --neon: #00f5d4;
-      --purple: #6d28d9;
-      --purple-light: #8b5cf6;
-      --green: #10b981;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تولیدکننده کانفیگ ProtonVPN | @vpnclientpro3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tweetnacl-util@0.15.1/nacl-util.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script defer src="script.js"></script>
+    <script defer src="quic.js"></script>
+    <script type="module" defer>import { polyfillCountryFlagEmojis } from "https://cdn.skypack.dev/country-flag-emoji-polyfill";polyfillCountryFlagEmojis();</script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="proton.svg" type="image/x-icon">
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Tahoma, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
+    <!-- استایل تیره و نئونی @vpnclientpro3 -->
+    <style>
+      :root {
+        --bg-dark: #050811;
+        --card-dark: #0c1324;
+        --border-neon: #1b2847;
+        --neon-cyan: #00f5d4;
+        --neon-purple: #8b5cf6;
+      }
 
-    body {
-      background:
-        radial-gradient(circle at 15% 10%, rgba(109, 40, 217, 0.24), transparent 38%),
-        radial-gradient(circle at 85% 90%, rgba(0, 245, 212, 0.16), transparent 40%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px 12px 40px;
-    }
+      body {
+        background:
+          radial-gradient(circle at 15% 10%, rgba(109, 40, 217, 0.28), transparent 38%),
+          radial-gradient(circle at 85% 90%, rgba(0, 245, 212, 0.18), transparent 40%),
+          var(--bg-dark) !important;
+        color: #f1f5f9 !important;
+        font-family: Tahoma, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+      }
 
-    .wrap {
-      width: 100%;
-      max-width: 640px;
-    }
+      .vpn-channel-bar {
+        max-width: 672px;
+        margin: 0 auto 16px auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-decoration: none;
+        background: rgba(12, 19, 36, 0.94);
+        border: 1px solid rgba(0, 245, 212, 0.45);
+        box-shadow: 0 0 22px rgba(0, 245, 212, 0.18);
+        border-radius: 16px;
+        padding: 12px 18px;
+        color: #fff;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
 
-    /* Channel Header & Footer */
-    .channel-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      text-decoration: none;
-      background: rgba(12, 19, 36, 0.92);
-      border: 1px solid rgba(0, 245, 212, 0.38);
-      box-shadow: 0 0 22px rgba(0, 245, 212, 0.16);
-      border-radius: 16px;
-      padding: 12px 18px;
-      margin-bottom: 16px;
-      color: #fff;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
+      .vpn-channel-bar:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 0 32px rgba(0, 245, 212, 0.35);
+      }
 
-    .channel-bar:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 30px rgba(0, 245, 212, 0.32);
-    }
+      .vpn-channel-id {
+        font-size: 16px;
+        font-weight: bold;
+        color: var(--neon-cyan);
+        direction: ltr;
+      }
 
-    .channel-id {
-      font-size: 16px;
-      font-weight: bold;
-      color: var(--neon);
-      direction: ltr;
-    }
+      .vpn-spin-badge {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 14px;
+        font-size: 11px;
+        font-weight: bold;
+        color: #050811;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+        overflow: hidden;
+      }
 
-    .spin-badge {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 5px 12px;
-      font-size: 11px;
-      font-weight: bold;
-      color: #050811;
-      border-radius: 999px;
-      background: linear-gradient(135deg, var(--neon), var(--purple-light));
-      overflow: hidden;
-    }
+      .vpn-spin-badge::before {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        background: conic-gradient(from 0deg, transparent, #fff, transparent);
+        animation: vpnSpin 2.8s linear infinite;
+        opacity: 0.45;
+      }
 
-    .spin-badge::before {
-      content: "";
-      position: absolute;
-      inset: -4px;
-      background: conic-gradient(from 0deg, transparent, #fff, transparent);
-      animation: spin 2.8s linear infinite;
-      opacity: 0.45;
-    }
+      .vpn-spin-badge span {
+        position: relative;
+        z-index: 1;
+      }
 
-    .spin-badge span {
-      position: relative;
-      z-index: 1;
-    }
+      @keyframes vpnSpin {
+        to { transform: rotate(360deg); }
+      }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+      #maindiv {
+        position: relative;
+        background: var(--card-dark) !important;
+        color: #f1f5f9 !important;
+        border: 1px solid rgba(0, 245, 212, 0.32) !important;
+        border-radius: 22px !important;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 28px rgba(109, 40, 217, 0.2) !important;
+      }
 
-    /* Main Card */
-    .main-card {
-      position: relative;
-      background: var(--card);
-      border-radius: 22px;
-      padding: 20px 16px;
-      border: 1px solid var(--border);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
-      margin-bottom: 16px;
-      overflow: hidden;
-    }
+      #maindiv h2 {
+        color: #fff !important;
+      }
 
-    .main-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 22px;
-      padding: 1.5px;
-      background: linear-gradient(120deg, var(--neon), var(--purple-light), var(--neon));
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-    }
+      #maindiv .border-b,
+      #maindiv .border-t,
+      #maindiv .border {
+        border-color: var(--border-neon) !important;
+      }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+      #btnConnect, #btnGenerate, #btnDwnlSingle, #btnDwnlCountry, #btnDwnlAll, .randombtn, .genbtn, #selectDomain {
+        background: linear-gradient(90deg, #6d28d9, var(--neon-cyan)) !important;
+        color: #050811 !important;
+        font-weight: bold !important;
+        border: none !important;
+        border-radius: 12px !important;
+        transition: opacity 0.2s, transform 0.15s !important;
+      }
 
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #6366f1, var(--neon));
-      display: grid;
-      place-items: center;
-      font-weight: bold;
-      color: #050811;
-      font-size: 18px;
-    }
+      #btnConnect:hover, #btnGenerate:hover, #btnDwnlSingle:hover, #btnDwnlCountry:hover, #btnDwnlAll:hover {
+        opacity: 0.92 !important;
+        transform: translateY(-1px);
+      }
 
-    .brand h1 {
-      font-size: 22px;
-      color: #fff;
-      direction: ltr;
-    }
+      #timerText {
+        background: rgba(0, 245, 212, 0.12) !important;
+        color: var(--neon-cyan) !important;
+        border: 1px solid rgba(0, 245, 212, 0.3) !important;
+        direction: ltr !important;
+      }
 
-    .brand h1 span {
-      color: var(--purple-light);
-    }
+      #serverSelect, #wgConfigText, #maindiv textarea, #maindiv select {
+        background: #070d1a !important;
+        color: #7dd3fc !important;
+        border: 1px solid var(--border-neon) !important;
+        direction: ltr !important;
+        text-align: left !important;
+      }
 
-    .status-banner {
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #6ee7b7;
-      text-align: center;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 18px;
-      line-height: 1.5;
-    }
+      #maindiv details {
+        background: #0a1020 !important;
+        border-color: var(--border-neon) !important;
+        color: #e2e8f0 !important;
+      }
 
-    .status-banner.warn {
-      background: rgba(245, 158, 11, 0.12);
-      border-color: rgba(245, 158, 11, 0.35);
-      color: #fcd34d;
-    }
+      #maindiv details summary {
+        background: #0f172a !important;
+        color: var(--neon-cyan) !important;
+      }
 
-    .step-title {
-      font-size: 16px;
-      font-weight: bold;
-      color: #fff;
-      margin-bottom: 10px;
-    }
+      #maindiv .text-gray-600,
+      #maindiv .text-gray-700 {
+        color: #cbd5e1 !important;
+      }
 
-    /* Step 1: Session Timer */
-    .session-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-    }
+      #alertBox {
+        border: 1px solid rgba(0, 245, 212, 0.35);
+      }
 
-    .timer-box {
-      font-family: Consolas, Monaco, monospace;
-      font-size: 17px;
-      font-weight: bold;
-      color: var(--neon);
-      background: rgba(0, 245, 212, 0.08);
-      padding: 6px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(0, 245, 212, 0.25);
-      direction: ltr;
-    }
+      .modal-content {
+        background: #0c1324 !important;
+        color: #fff !important;
+        border: 1px solid var(--neon-cyan) !important;
+        border-radius: 16px !important;
+      }
 
-    .session-status {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .reset-btn {
-      background: transparent;
-      border: none;
-      color: #f87171;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    /* Step 2: Country Pills */
-    .country-pills {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid #334155;
-      background: #0a1020;
-      color: var(--text);
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.2s;
-      direction: ltr;
-    }
-
-    .pill:hover {
-      border-color: var(--purple-light);
-    }
-
-    .pill.active {
-      background: linear-gradient(90deg, var(--purple), #4f46e5);
-      border-color: var(--neon);
-      color: #fff;
-      box-shadow: 0 0 14px rgba(109, 40, 217, 0.45);
-    }
-
-    /* Server Select */
-    .select-wrap {
-      margin-bottom: 14px;
-    }
-
-    select {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #070d1a;
-      color: #fff;
-      font-size: 14px;
-      outline: none;
-      direction: ltr;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    select:focus {
-      border-color: var(--neon);
-    }
-
-    .gen-btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(90deg, var(--purple), var(--neon));
-      color: #050811;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: transform 0.15s, opacity 0.2s;
-      margin-top: 4px;
-    }
-
-    .gen-btn:hover {
-      opacity: 0.93;
-      transform: translateY(-1px);
-    }
-
-    /* Output */
-    .output-box {
-      display: none;
-      margin-top: 18px;
-    }
-
-    .output-box.show {
-      display: block;
-    }
-
-    .output-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--neon);
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    textarea {
-      width: 100%;
-      height: 230px;
-      background: #04070e;
-      color: #7dd3fc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-family: Consolas, Monaco, monospace;
-      font-size: 12.5px;
-      line-height: 1.5;
-      direction: ltr;
-      text-align: left;
-      resize: vertical;
-    }
-
-    .actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    @media (max-width: 480px) {
-      .actions { grid-template-columns: 1fr; }
-    }
-
-    .btn-sec {
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #131f3b;
-      color: #fff;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-sec:hover {
-      border-color: var(--neon);
-      color: var(--neon);
-    }
-
-    .qr-box {
-      display: none;
-      margin: 14px auto 0;
-      background: #fff;
-      padding: 12px;
-      border-radius: 14px;
-      width: fit-content;
-    }
-
-    .qr-box.show {
-      display: block;
-    }
-
-    .qr-box img {
-      display: block;
-      width: 210px;
-      height: 210px;
-    }
-
-    .footer-center {
-      justify-content: center;
-      font-size: 14px;
-      font-weight: bold;
-      color: var(--neon);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--neon);
-      color: #050811;
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: bold;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s;
-      z-index: 99;
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
-  </style>
+      .vpn-footer-bar {
+        margin-top: 18px !important;
+        justify-content: center !important;
+        font-size: 14px;
+        font-weight: bold;
+        color: var(--neon-cyan);
+      }
+    </style>
 </head>
-<body>
-  <div class="wrap">
-    <!-- Top Channel Link -->
-    <a class="channel-bar" href="https://t.me/vpnclientpro3" target="_blank" rel="noopener">
-      <span class="channel-id">@vpnclientpro3</span>
-      <span class="spin-badge"><span>نامحدود</span></span>
+<body class="p-4 sm:p-6 min-h-screen">
+
+    <!-- هدر کانال تلگرام @vpnclientpro3 -->
+    <a class="vpn-channel-bar" href="https://t.me/vpnclientpro3" target="_blank" rel="noopener">
+      <span class="vpn-channel-id">@vpnclientpro3</span>
+      <span class="vpn-spin-badge"><span>نامحدود</span></span>
     </a>
 
-    <div class="main-card">
-      <div class="brand">
-        <div class="brand-icon">P</div>
-        <h1>Proton <span>VPN</span></h1>
-      </div>
+    <div class="max-w-2xl mx-auto p-6 sm:p-8 rounded-xl shadow-md" id="maindiv">
+        <img id="logo" src="logo.svg" alt="ProtonVPN Logo" style="margin: 0 auto 14px auto; display: block;">
+        
+        <div id="alertBox" class="hidden mb-4 p-4 rounded text-sm font-semibold"></div>
 
-      <div class="status-banner" id="statusBanner">
-        در حال بارگذاری سرورها از @vpnclientpro3 ...
-      </div>
-
-      <!-- Step 1 -->
-      <div class="step-title">۱. اکانت موقت ProtonVPN (@vpnclientpro3)</div>
-      <div class="session-row">
-        <div class="timer-box" id="timer">23:59:59</div>
-        <div class="session-status">سشن فعال است</div>
-        <button class="reset-btn" onclick="resetSession()">بازنشانی</button>
-      </div>
-
-      <!-- Step 2 -->
-      <div class="step-title">۲. انتخاب سرور</div>
-      <div class="country-pills" id="countryPills"></div>
-
-      <div class="select-wrap">
-        <select id="serverSelect"></select>
-      </div>
-
-      <button class="gen-btn" onclick="generateConfig()">
-        ⚡ تولید کانفیگ WireGuard
-      </button>
-
-      <div class="output-box" id="outputBox">
-        <div class="output-meta">
-          <span id="outputLabel">کانفیگ آماده است | @vpnclientpro3</span>
-          <span id="outputFile" dir="ltr"></span>
+        <!-- مرحله ۱: ساخت اکانت موقت -->
+        <div class="mb-8 border-b pb-6">
+            <h2 class="text-lg font-semibold mb-4">۱. ساخت اکانت موقت ProtonVPN (@vpnclientpro3)</h2>
+            <div class="space-y-4">
+                <button id="btnConnect" onclick="connectProxy()" class="px-4 py-2 rounded transition">
+                    اتصال و دریافت لیست سرورها
+                </button>
+                
+                <!-- کانتینر تایمر -->
+                <div id="timerContainer" class="hidden items-center gap-3 flex-wrap">
+                    <span class="px-4 py-2 rounded font-mono font-semibold" id="timerText">24:00:00</span>
+                    <span class="text-sm text-gray-600">سشن فعال است</span>
+                    <button onclick="clearSession()" class="text-sm text-red-400 hover:text-red-300 underline transition">
+                        بازنشانی
+                    </button>
+                </div>
+            </div>
         </div>
-        <textarea id="configText" readonly></textarea>
-        <div class="actions">
-          <button class="btn-sec" onclick="copyConfig()">📋 کپی کانفیگ</button>
-          <button class="btn-sec" onclick="downloadConfig()">⬇️ دانلود .conf</button>
-          <button class="btn-sec" onclick="toggleQR()">📷 QR Code</button>
+
+        <!-- مرحله ۲: انتخاب سرور و تولید کانفیگ -->
+        <div id="step2" class="mb-8 border-b pb-6 hidden">
+            <h2 class="text-lg font-semibold mb-4">۲. انتخاب سرور</h2>
+            <div id="filterContainer" class="flex flex-wrap gap-2 mb-4" style="justify-content: center; direction: ltr;"></div>
+            <div class="space-y-4">
+                <div>
+                    <select id="serverSelect" class="w-full px-3 py-2 rounded focus:outline-none"></select>
+                </div>
+                <button id="btnGenerate" onclick="generateConfig()" class="px-4 py-2 rounded w-full sm:w-auto">
+                    ⚡ تولید کانفیگ
+                </button>
+            </div>
         </div>
-        <div class="qr-box" id="qrBox">
-          <img id="qrImg" alt="QR Code @vpnclientpro3" />
+
+        <!-- مرحله ۳: خروجی و دانلود -->
+        <div id="step3" class="hidden">
+            <h2 class="text-lg font-semibold mb-4">۳. دانلود کانفیگ</h2>
+            <textarea id="wgConfigText" rows="10" class="w-full px-3 py-2 rounded font-mono text-sm mb-4 focus:outline-none" readonly></textarea>
+            
+            <div id="dwnldiv" class="flex flex-col sm:flex-row gap-2 mb-4">
+                <button id="btnDwnlSingle" onclick="downloadConfig()" class="px-4 py-2 rounded transition w-full">
+                    دانلود فایل .conf
+                </button>
+
+                <button id="btnDwnlCountry" onclick="downloadCountriesZip()" class="px-4 py-2 rounded transition w-full">
+                    دانلود .conf هر کشور (0)
+                </button>
+    
+                <button id="btnDwnlAll" onclick="downloadAllZip()" class="px-4 py-2 rounded transition w-full">
+                    دانلود همه فایل‌های .conf (0)
+                </button>
+            </div>
+
+            <!-- تنظیمات پیشرفته -->
+            <details class="border rounded shadow-sm group w-full">
+                <summary class="font-semibold cursor-pointer select-none outline-none p-4 rounded group-open:rounded-b-none group-open:border-b">
+                    ⚙️ تنظیمات پیشرفته
+                </summary>
+                
+                <div class="p-4 space-y-5" style="text-align: center">
+                    <div>کلاینت:</div>
+                    <div id="client">
+                        <label><div class="checkbox">
+                            <input type="radio" id="awg" name="option" class="radio" checked>
+                            <span class="radio-fakeradio"></span><img src="AWG.webp" alt="AmneziaWG Icon" class="amnezia-icon">AmneziaWG
+                        </div></label>
+
+                        <label><div class="checkbox">
+                            <input type="radio" id="wiresock" name="option" class="radio">
+                            <span class="radio-fakeradio"></span><img src="WireSock.webp" alt="WireSock Icon" class="amnezia-icon">WireSock
+                        </div></label>
+                        
+                        <label><div class="checkbox">
+                            <input type="radio" id="clash" name="option" class="radio">
+                            <span class="radio-fakeradio"></span><img src="Clash.webp" alt="Clash Icon" class="amnezia-icon" style="scale: 0.85">Clash
+                        </div></label>
+                        
+                        <label><div class="checkbox">
+                            <input type="radio" id="xray" name="option" class="radio">
+                            <span class="radio-fakeradio"></span><img src="xray.webp" alt="Xray Icon" class="amnezia-icon">Xray
+                        </div></label>
+                    </div>
+
+                    <div class="space-y-4 pt-4 border-t">
+                        <div>
+                            <span class="block text-sm font-medium text-gray-700 mb-3">پورت Endpoint:</span>
+                            <div class="flex flex-wrap gap-2 text-sm" onchange="generateConfig()" style="justify-content: center; direction: ltr;">
+                                <label><input type="radio" name="wgPort" value="80" class="peer hidden"> <span class="port-btn">80</span></label>
+                                <label><input type="radio" name="wgPort" value="88" class="peer hidden"> <span class="port-btn">88</span></label>
+                                <label><input type="radio" name="wgPort" value="123" class="peer hidden"> <span class="port-btn">123</span></label>
+                                <label><input type="radio" name="wgPort" value="443" class="peer hidden"> <span class="port-btn">443</span></label>
+                                <label><input type="radio" name="wgPort" value="500" class="peer hidden"> <span class="port-btn">500</span></label>
+                                <label><input type="radio" name="wgPort" value="1194" class="peer hidden"> <span class="port-btn">1194</span></label>
+                                <label><input type="radio" name="wgPort" value="1224" class="peer hidden"> <span class="port-btn">1224</span></label>
+                                <label><input type="radio" name="wgPort" value="4500" class="peer hidden"> <span class="port-btn">4500</span></label>
+                                <label><input type="radio" name="wgPort" value="4569" class="peer hidden"> <span class="port-btn">4569</span></label>
+                                <label><input type="radio" name="wgPort" value="5060" class="peer hidden"> <span class="port-btn">5060</span></label>
+                                <label><input type="radio" name="wgPort" value="51820" class="peer hidden" checked> <span class="port-btn">51820</span></label>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4 pt-4 border-t" dir="ltr">
+                            <span class="text-sm font-medium text-gray-700 mb-3">MTU =</span>
+                            <textarea id="mtu" class="jc" rows="1" maxlength="4" type="number" placeholder="1420" style="margin: 0; position: relative; top: 2px"></textarea>
+                        </div>
+
+                        <div class="space-y-4 pt-4 border-t" dir="ltr">
+                            <label class="switch-label">
+                                <input type="checkbox" id="switchOption1" class="switch-input" onchange="generateConfig()" checked>
+                                <div class="switch-track"></div>
+                                <span class="switch-text">AWG 1.0</span>
+                            </label>
+                            <div class="musor1">
+                                <div>
+                                    <label><div class="checkbox">
+                                        <input type="radio" id="junk1" name="junk" class="radio" checked>
+                                        <span class="radio-fakeradio"></span> jc = 3 jmin = 1 jmax = 3
+                                    </div></label>
+                                    <br>
+                                    <label><div class="checkbox">
+                                        <input type="radio" id="junk2" name="junk" class="radio" />
+                                        <span class="radio-fakeradio"></span> jc = 30 jmin = 10 jmax = 30
+                                    </div></label>
+                                    <br>
+                                    <label><div class="checkbox" style="padding-bottom: 10px">
+                                        <input type="radio" id="junk3" name="junk" class="radio" />
+                                        <span class="radio-fakeradio"></span> مقدار دلخواه
+                                    </div></label>
+                                </div>
+                                jc = <textarea id="jc1" class="jc reset-tw" rows="1" maxlength="3" type="number" placeholder="128"></textarea>
+                                jmin = <textarea spellcheck="false" id="jmin1" class="jc reset-tw" rows="1" maxlength="4" type="number" placeholder="1279"></textarea>
+                                jmax = <textarea spellcheck="false" id="jmax1" class="jc reset-tw" rows="1" maxlength="4" placeholder="1280"></textarea>
+                                <button onclick="randomizeAwg1()" class="randombtn px-4 py-2 rounded transition" style="display: block; margin: 10px auto">تصادفی</button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4 pt-4 border-t" dir="ltr">
+                            <label class="switch-label">
+                                <input type="checkbox" id="switchOption2" class="switch-input" onchange="generateConfig()" checked>
+                                <div class="switch-track"></div>
+                                <span class="switch-text">AWG 2.0</span>
+                            </label>
+                            <div class="musor2">
+                                <div id="awgdiv" style="line-height: 27px">
+                                    <div style="display: inline-block">
+                                        I1 = <textarea spellcheck="false" id="i1" class="jc" rows="1" wrap="off" placeholder="<b 0xc600000...>"></textarea>
+                                        <div id="i2-5">
+                                            I2 = <textarea spellcheck="false" id="i2" class="jc" rows="1" wrap="off" placeholder="<b 0x...>"></textarea>
+                                            <br>I3 = <textarea spellcheck="false" id="i3" class="jc" rows="1" wrap="off" placeholder="<b 0x...>"></textarea>
+                                            <br>I4 = <textarea spellcheck="false" id="i4" class="jc" rows="1" wrap="off" placeholder="<b 0x...>"></textarea>
+                                            <br>I5 = <textarea spellcheck="false" id="i5" class="jc" rows="1" wrap="off" placeholder="<b 0x...>"></textarea>
+                                        </div>
+                                    </div>
+                                    <div style="display: grid; align-items: center; gap: 8px; margin-top: 10px;">
+                                        <button onclick="randomizeAwg2()" class="randombtn px-4 py-2 rounded transition" style="margin: 0 auto">تصادفی</button>
+                                        <button id="i1gen" onclick="" class="genbtn px-4 py-2 rounded transition" style="margin: 0 auto">تولید از دامنه</button>
+                                    </div>
+                                </div>
+
+                                <div id="WireSockdiv" style="line-height: 27px;">
+                                    <div style="display: inline-block">
+                                        Id = <textarea spellcheck="false" id="id" class="jc" rows="1" wrap="off" placeholder="example.com"></textarea><br>
+                                        Ip = <select name="select" id="ip">
+                                            <option value="quic" selected>QUIC</option>
+                                            <option value="dns">DNS</option>
+                                        </select><br>
+                                        Ib = <select name="select" id="ib">
+                                            <option value="chrome">Chrome</option>
+                                            <option value="firefox">Firefox</option>
+                                            <option value="curl" selected>cURL</option>
+                                        </select>
+                                    </div>
+                                    <button id="WireSockrnd" onclick="randomizeWireSock()" class="randombtn px-4 py-2 rounded transition" style="margin-top: 10px">تصادفی</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4 pt-4 border-t" dir="ltr">
+                            <label class="switch-label">
+                                <input type="checkbox" id="switchOption3" class="switch-input" onchange="generateConfig()">
+                                <div class="switch-track"></div>
+                                <span class="switch-text">AWG 3.0</span>
+                            </label>
+                            <div class="musor3">
+                                <div id="musor3div" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px;">
+                                    <div>
+                                        <div>ContentPaddingAddition = <textarea id="cpaInput" class="jc" rows="1" maxlength="7" placeholder="27-97"></textarea></div>
+                                        <div>MaxHandshakeAttempts = <textarea id="mhaInput" class="jc" rows="1" maxlength="7" placeholder="18-26"></textarea></div>
+                                        <div>KeepaliveTimeout = <textarea id="ktInput" class="jc" rows="1" maxlength="7" placeholder="9-16"></textarea></div>
+                                    </div>
+                                    <div>
+                                        <div>RejectAfterTime = <textarea id="ratInput" class="jc" rows="1" maxlength="7" placeholder="171-196"></textarea></div>
+                                        <div>RekeyAfterTime = <textarea id="rkatInput" class="jc" rows="1" maxlength="7" placeholder="116-131"></textarea></div>
+                                        <div>RekeyTimeout = <textarea id="rtInput" class="jc" rows="1" maxlength="7" placeholder="6-9"></textarea></div>
+                                    </div>
+                                </div>
+                                <button onclick="randomizeAwg3()" class="randombtn px-4 py-2 rounded transition" style="width: fit-content; margin: 10px auto 0; display: block;">تصادفی</button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4 pt-4 border-t" dir="ltr">
+                            <label class="switch-label">
+                                <input type="checkbox" id="switchOption6" class="switch-input" onchange="generateConfig()">
+                                <div class="switch-track"></div>
+                                <span class="switch-text">AWG 3.1</span>
+                            </label>
+                            <div class="musor4">
+                                <div id="musor4div" style="display: grid; justify-items: center">
+                                    <label class="switch-label">
+                                        <input type="checkbox" id="switchOption7" class="switch-input" onchange="generateConfig()">
+                                        <div class="switch-track"></div>
+                                        <span class="switch-text">Random trailers</span>
+                                    </label>
+                                    <label class="switch-label" id="labelmob">
+                                        <input type="checkbox" id="switchOption8" class="switch-input" onchange="generateConfig()" checked>
+                                        <div class="switch-track"></div>
+                                        <span class="switch-text">Disable cookies</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4 pt-4 border-t">
+                            <label class="switch-label">
+                                <input type="checkbox" id="switchOption4" class="switch-input" onchange="generateConfig()">
+                                <div class="switch-track"></div>
+                                <span class="switch-text">مستثنی کردن شبکه محلی (LAN)</span>
+                            </label>
+
+                            <label class="switch-label" dir="ltr">
+                                <input type="checkbox" id="switchOption5" class="switch-input" onchange="generateConfig()">
+                                <div class="switch-track"></div>
+                                <span class="switch-text">PersistentKeepalive = <textarea id="keepaliveInput" class="jc" rows="1" maxlength="3" type="number" placeholder="25" style="text-align: center"></textarea></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </details>
         </div>
-      </div>
     </div>
 
-    <!-- Bottom Channel Link -->
-    <a class="channel-bar footer-center" href="https://t.me/vpnclientpro3" target="_blank" rel="noopener">
+    <!-- فوتر کانال تلگرام @vpnclientpro3 -->
+    <a class="vpn-channel-bar vpn-footer-bar" href="https://t.me/vpnclientpro3" target="_blank" rel="noopener">
       <span>عضویت در کانال تلگرام: @vpnclientpro3</span>
     </a>
-  </div>
 
-  <div class="toast" id="toast">کپی شد! | @vpnclientpro3</div>
+    <!-- مودال انتخاب دامنه -->
+    <div id="Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <p align="center" style="margin-bottom: 10px;">دامنه مورد نظر را وارد کنید</p>
+            <textarea spellcheck="false" id="domain" class="jc" rows="1" wrap="off" placeholder="example.com" style="width: 100%; direction: ltr;"></textarea>
+            <button id="selectDomain" style="margin-bottom:0px; margin-top: 12px; width: 100%; padding: 8px;">تأیید</button>
+        </div>
+    </div>
 
-  <script>
-    const CHANNEL_ID = "@vpnclientpro3";
-    // لینک فایل سرورها در مخزن WireGuard_vpnclientpro3
-    const SERVERS_API_URL =
-      "https://raw.githubusercontent.com/rvhtregethub-wq/WireGuard_vpnclientpro3/main/servers.json";
-
-    const FLAG_MAP = {
-      CA: "🇨🇦", CH: "🇨🇭", JP: "🇯🇵", MX: "🇲🇽", NL: "🇳🇱",
-      NO: "🇳🇴", RO: "🇷🇴", SG: "🇸🇬", US: "🇺🇸", PL: "🇵🇱", DE: "🇩🇪"
-    };
-
-    let SERVERS = [];
-    let activeCountry = "ALL";
-    let sessionSeconds = 24 * 3600 - 1;
-
-    function loadDot(load) {
-      if (load < 50) return "🟡";
-      if (load < 80) return "🟠";
-      return "🔴";
-    }
-
-    async function loadServers() {
-      const banner = document.getElementById("statusBanner");
-      try {
-        const res = await fetch(SERVERS_API_URL + "?t=" + Date.now());
-        if (!res.ok) throw new Error("Not found");
-        const data = await res.json();
-        if (!Array.isArray(data) || data.length === 0) throw new Error("Empty");
-        SERVERS = data;
-        banner.classList.remove("warn");
-        banner.textContent = `✅ ${SERVERS.length} سرور واقعی با IP دقیق بارگذاری شد! (${CHANNEL_ID})`;
-        renderPills();
-        renderServers();
-      } catch (e) {
-        banner.classList.add("warn");
-        banner.textContent =
-          `⚠️ فایل servers.json در مخزن WireGuard_vpnclientpro3 پیدا نشد یا خالی است. (${CHANNEL_ID})`;
-        renderPills();
-        renderServers();
-      }
-    }
-
-    function renderPills() {
-      const box = document.getElementById("countryPills");
-      const countries = ["ALL", ...new Set(SERVERS.map(s => s.country))];
-      box.innerHTML = "";
-      countries.forEach(code => {
-        const btn = document.createElement("button");
-        btn.className = "pill" + (code === activeCountry ? " active" : "");
-        btn.textContent = code === "ALL" ? "🌐 همه" : `${FLAG_MAP[code] || "🌍"} ${code}`;
-        btn.onclick = () => {
-          activeCountry = code;
-          renderPills();
-          renderServers();
-        };
-        box.appendChild(btn);
-      });
-    }
-
-    function renderServers() {
-      const sel = document.getElementById("serverSelect");
-      if (SERVERS.length === 0) {
-        sel.innerHTML = `<option value="">ابتدا servers.json را در مخزن آپلود کنید</option>`;
-        return;
-      }
-      const list = activeCountry === "ALL"
-        ? SERVERS
-        : SERVERS.filter(s => s.country === activeCountry);
-
-      sel.innerHTML = list.map(s =>
-        `<option value="${s.name}">${loadDot(s.load || 0)} ${s.name} (${s.city || s.country}) [${s.load ?? 0}%] - ${s.ip}</option>`
-      ).join("");
-    }
-
-    function updateTimer() {
-      const h = String(Math.floor(sessionSeconds / 3600)).padStart(2, "0");
-      const m = String(Math.floor((sessionSeconds % 3600) / 60)).padStart(2, "0");
-      const s = String(sessionSeconds % 60).padStart(2, "0");
-      document.getElementById("timer").textContent = `${h}:${m}:${s}`;
-      if (sessionSeconds > 0) sessionSeconds--;
-    }
-
-    function resetSession() {
-      sessionSeconds = 24 * 3600 - 1;
-      updateTimer();
-      loadServers();
-      showToast("سشن و سرورها بازنشانی شدند");
-    }
-
-    function generateConfig() {
-      const selectedName = document.getElementById("serverSelect").value;
-      const srv = SERVERS.find(s => s.name === selectedName);
-      if (!srv) {
-        showToast("سروری انتخاب نشده است!");
-        return;
-      }
-
-      const privateKey = srv.privkey || "YOUR_PROTON_PRIVATE_KEY_HERE";
-      const publicKey = srv.pubkey || "PROTON_SERVER_PUBLIC_KEY_HERE";
-
-      const conf = [
-        `# Channel: ${CHANNEL_ID}`,
-        `# Repo: WireGuard_vpnclientpro3`,
-        `# Server: ${srv.name} (${srv.city || srv.country}) [${srv.load ?? 0}%]`,
-        `[Interface]`,
-        `PrivateKey = ${privateKey}`,
-        `Address = ${srv.address || "10.2.0.2/32"}`,
-        `DNS = ${srv.dns || "10.2.0.1"}`,
-        `MTU = 1280`,
-        ``,
-        `[Peer]`,
-        `PublicKey = ${publicKey}`,
-        `AllowedIPs = 0.0.0.0/0, ::/0`,
-        `Endpoint = ${srv.ip}:${srv.port || 51820}`,
-        `PersistentKeepalive = 25`
-      ].join("\n");
-
-      document.getElementById("configText").value = conf;
-      document.getElementById("outputFile").textContent = `vpnclientpro3-${srv.name}.conf`;
-      document.getElementById("qrBox").classList.remove("show");
-      document.getElementById("outputBox").classList.add("show");
-    }
-
-    function copyConfig() {
-      const text = document.getElementById("configText").value;
-      if (!text) return;
-      navigator.clipboard.writeText(text).then(() => showToast(`کپی شد! | ${CHANNEL_ID}`));
-    }
-
-    function downloadConfig() {
-      const text = document.getElementById("configText").value;
-      if (!text) return;
-      const name = document.getElementById("outputFile").textContent || "vpnclientpro3-proton.conf";
-      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = name;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
-
-    function toggleQR() {
-      const box = document.getElementById("qrBox");
-      const text = document.getElementById("configText").value;
-      if (!text) return;
-      if (!box.classList.contains("show")) {
-        document.getElementById("qrImg").src =
-          "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(text);
-        box.classList.add("show");
-      } else {
-        box.classList.remove("show");
-      }
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2000);
-    }
-
-    loadServers();
-    updateTimer();
-    setInterval(updateTimer, 1000);
-  </script>
 </body>
 </html>
