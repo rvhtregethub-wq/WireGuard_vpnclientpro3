@@ -33,6 +33,18 @@
         font-family: Tahoma, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
       }
 
+      /* مخفی کردن پیش‌فرض پنجره مودال */
+      #Modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 8, 17, 0.8);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
       .vpn-channel-bar {
         max-width: 672px;
         margin: 0 auto 16px auto;
@@ -120,6 +132,7 @@
         border: none !important;
         border-radius: 12px !important;
         transition: opacity 0.2s, transform 0.15s !important;
+        cursor: pointer;
       }
 
       #btnConnect:hover, #btnGenerate:hover, #btnDwnlSingle:hover, #btnDwnlCountry:hover, #btnDwnlAll:hover {
@@ -167,6 +180,9 @@
         color: #fff !important;
         border: 1px solid var(--neon-cyan) !important;
         border-radius: 16px !important;
+        max-width: 400px;
+        width: 100%;
+        padding: 20px;
       }
 
       .vpn-footer-bar {
@@ -187,13 +203,13 @@
     </a>
 
     <div class="max-w-2xl mx-auto p-6 sm:p-8 rounded-xl shadow-md" id="maindiv">
-        <img id="logo" src="logo.svg" alt="ProtonVPN Logo" style="margin: 0 auto 14px auto; display: block;">
+        <img id="logo" src="logo.svg" alt="ProtonVPN Logo" style="margin: 0 auto 14px auto; display: block; max-height: 48px;">
         
         <div id="alertBox" class="hidden mb-4 p-4 rounded text-sm font-semibold"></div>
 
         <!-- مرحله ۱: ساخت اکانت موقت -->
         <div class="mb-8 border-b pb-6">
-            <h2 class="text-lg font-semibold mb-4">۱. ساخت اکانت موقت ProtonVPN (@vpnclientpro3)</h2>
+            <h2 class="text-lg font-semibold mb-4">۱. ساخت اکانت موقت ProtonVPN (<span dir="ltr">@vpnclientpro3</span>)</h2>
             <div class="space-y-4">
                 <button id="btnConnect" onclick="connectProxy()" class="px-4 py-2 rounded transition">
                     اتصال و دریافت لیست سرورها
@@ -433,15 +449,15 @@
 
     <!-- فوتر کانال تلگرام @vpnclientpro3 -->
     <a class="vpn-channel-bar vpn-footer-bar" href="https://t.me/vpnclientpro3" target="_blank" rel="noopener">
-      <span>عضویت در کانال تلگرام: @vpnclientpro3</span>
+      <span>عضویت در کانال تلگرام: <b dir="ltr">@vpnclientpro3</b></span>
     </a>
 
     <!-- مودال انتخاب دامنه -->
     <div id="Modal" class="modal">
         <div class="modal-content">
-            <span class="close" onclick="closeModal()">&times;</span>
+            <span class="close" onclick="closeModal()" style="cursor: pointer; float: left; font-size: 20px;">&times;</span>
             <p align="center" style="margin-bottom: 10px;">دامنه مورد نظر را وارد کنید</p>
-            <textarea spellcheck="false" id="domain" class="jc" rows="1" wrap="off" placeholder="example.com" style="width: 100%; direction: ltr;"></textarea>
+            <textarea spellcheck="false" id="domain" class="jc" rows="1" wrap="off" placeholder="example.com" style="width: 100%; direction: ltr; padding: 8px; border-radius: 8px;"></textarea>
             <button id="selectDomain" style="margin-bottom:0px; margin-top: 12px; width: 100%; padding: 8px;">تأیید</button>
         </div>
     </div>
