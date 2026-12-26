@@ -1,3 +1,8 @@
+let currentSession = null;
+let serversList = [];
+let timerInterval = null;
+let serversByCountryCache = {};
+
 document.getElementById('telegramButton').onclick = function() {
     window.location.href = 'https://t.me/vpnclientpro3';
 };
