@@ -1,0 +1,42 @@
+[
+  {
+    "name": "CA_35",
+    "country": "CA",
+    "city": "Calgary",
+    "load": 34,
+    "ip": "REPLACE_WITH_REAL_IP",
+    "port": 51820,
+    "pubkey": "REPLACE_WITH_REAL_X25519_PUBLIC_KEY",
+    "privkey": ""
+  },
+  {
+    "name": "CH_04",
+    "country": "CH",
+    "city": "Zurich",
+    "load": 29,
+    "ip": "REPLACE_WITH_REAL_IP",
+    "port": 51820,
+    "pubkey": "REPLACE_WITH_REAL_X25519_PUBLIC_KEY",
+    "privkey": ""
+  },
+  {
+    "name": "NL_18",
+    "country": "NL",
+    "city": "Amsterdam",
+    "load": 45,
+    "ip": "REPLACE_WITH_REAL_IP",
+    "port": 51820,
+    "pubkey": "REPLACE_WITH_REAL_X25519_PUBLIC_KEY",
+    "privkey": ""
+  },
+  {
+    "name": "US_11",
+    "country": "US",
+    "city": "Miami",
+    "load": 78,
+    "ip": "REPLACE_WITH_REAL_IP",
+    "port": 51820,
+    "pubkey": "REPLACE_WITH_REAL_X25519_PUBLIC_KEY",
+    "privkey": ""
+  }
+]
