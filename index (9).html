@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProtonVPN WireGuard Generator | @vpnclientpro3</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --card: #0c1324;
+      --card-2: #0a1020;
+      --border: #1b2847;
+      --neon: #00f5d4;
+      --purple: #6d28d9;
+      --purple-light: #8b5cf6;
+      --green: #10b981;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Tahoma, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(109, 40, 217, 0.24), transparent 38%),
+        radial-gradient(circle at 85% 90%, rgba(0, 245, 212, 0.16), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 40px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    /* Channel Header & Footer */
+    .channel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      background: rgba(12, 19, 36, 0.92);
+      border: 1px solid rgba(0, 245, 212, 0.38);
+      box-shadow: 0 0 22px rgba(0, 245, 212, 0.16);
+      border-radius: 16px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      color: #fff;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .channel-bar:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 30px rgba(0, 245, 212, 0.32);
+    }
+
+    .channel-id {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--neon);
+      direction: ltr;
+    }
+
+    .spin-badge {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #050811;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--neon), var(--purple-light));
+      overflow: hidden;
+    }
+
+    .spin-badge::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      background: conic-gradient(from 0deg, transparent, #fff, transparent);
+      animation: spin 2.8s linear infinite;
+      opacity: 0.45;
+    }
+
+    .spin-badge span {
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Main Card */
+    .main-card {
+      position: relative;
+      background: var(--card);
+      border-radius: 22px;
+      padding: 20px 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .main-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      padding: 1.5px;
+      background: linear-gradient(120deg, var(--neon), var(--purple-light), var(--neon));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, var(--neon));
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+      color: #050811;
+      font-size: 18px;
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      color: #fff;
+      direction: ltr;
+    }
+
+    .brand h1 span {
+      color: var(--purple-light);
+    }
+
+    .status-banner {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .status-banner.warn {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+
+    .step-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    /* Step 1: Session Timer */
+    .session-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .timer-box {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 17px;
+      font-weight: bold;
+      color: var(--neon);
+      background: rgba(0, 245, 212, 0.08);
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 245, 212, 0.25);
+      direction: ltr;
+    }
+
+    .session-status {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Step 2: Country Pills */
+    .country-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      background: #0a1020;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+      direction: ltr;
+    }
+
+    .pill:hover {
+      border-color: var(--purple-light);
+    }
+
+    .pill.active {
+      background: linear-gradient(90deg, var(--purple), #4f46e5);
+      border-color: var(--neon);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(109, 40, 217, 0.45);
+    }
+
+    /* Server Select */
+    .select-wrap {
+      margin-bottom: 14px;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #070d1a;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      direction: ltr;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    select:focus {
+      border-color: var(--neon);
+    }
+
+    .gen-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, var(--purple), var(--neon));
+      color: #050811;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.2s;
+      margin-top: 4px;
+    }
+
+    .gen-btn:hover {
+      opacity: 0.93;
+      transform: translateY(-1px);
+    }
+
+    /* Output */
+    .output-box {
+      display: none;
+      margin-top: 18px;
+    }
+
+    .output-box.show {
+      display: block;
+    }
+
+    .output-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--neon);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 230px;
+      background: #04070e;
+      color: #7dd3fc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .actions { grid-template-columns: 1fr; }
+    }
+
+    .btn-sec {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #131f3b;
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-sec:hover {
+      border-color: var(--neon);
+      color: var(--neon);
+    }
+
+    .qr-box {
+      display: none;
+      margin: 14px auto 0;
+      background: #fff;
+      padding: 12px;
+      border-radius: 14px;
+      width: fit-content;
+    }
+
+    .qr-box.show {
+      display: block;
+    }
+
+    .qr-box img {
+      display: block;
+      width: 210px;
+      height: 210px;
+    }
+
+    .footer-center {
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--neon);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--neon);
+      color: #050811;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top Channel Link -->
+    <a class="channel-bar" href="https://t.me/vpnclientpro3" target="_blank" rel="noopener">
+      <span class="channel-id">@vpnclientpro3</span>
+      <span class="spin-badge"><span>نامحدود</span></span>
+    </a>
+
+    <div class="main-card">
+      <div class="brand">
+        <div class="brand-icon">P</div>
+        <h1>Proton <span>VPN</span></h1>
+      </div>
+
+      <div class="status-banner" id="statusBanner">
+        در حال بارگذاری سرورها از @vpnclientpro3 ...
+      </div>
+
+      <!-- Step 1 -->
+      <div class="step-title">۱. اکانت موقت ProtonVPN (@vpnclientpro3)</div>
+      <div class="session-row">
+        <div class="timer-box" id="timer">23:59:59</div>
+        <div class="session-status">سشن فعال است</div>
+        <button class="reset-btn" onclick="resetSession()">بازنشانی</button>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-title">۲. انتخاب سرور</div>
+      <div class="country-pills" id="countryPills"></div>
+
+      <div class="select-wrap">
+        <select id="serverSelect"></select>
+      </div>
+
+      <button class="gen-btn" onclick="generateConfig()">
+        ⚡ تولید کانفیگ WireGuard
+      </button>
+
+      <div class="output-box" id="outputBox">
+        <div class="output-meta">
+          <span id="outputLabel">کانفیگ آماده است | @vpnclientpro3</span>
+          <span id="outputFile" dir="ltr"></span>
+        </div>
+        <textarea id="configText" readonly></textarea>
+        <div class="actions">
+          <button class="btn-sec" onclick="copyConfig()">📋 کپی کانفیگ</button>
+          <button class="btn-sec" onclick="downloadConfig()">⬇️ دانلود .conf</button>
+          <button class="btn-sec" onclick="toggleQR()">📷 QR Code</button>
+        </div>
+        <div class="qr-box" id="qrBox">
+          <img id="qrImg" alt="QR Code @vpnclientpro3" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Channel Link -->
+    <a class="channel-bar footer-center" href="https://t.me/vpnclientpro3" target="_blank" rel="noopener">
+      <span>عضویت در کانال تلگرام: @vpnclientpro3</span>
+    </a>
+  </div>
+
+  <div class="toast" id="toast">کپی شد! | @vpnclientpro3</div>
+
+  <script>
+    const CHANNEL_ID = "@vpnclientpro3";
+    // لینک فایل سرورها در مخزن WireGuard_vpnclientpro3
+    const SERVERS_API_URL =
+      "https://raw.githubusercontent.com/rvhtregethub-wq/WireGuard_vpnclientpro3/main/servers.json";
+
+    const FLAG_MAP = {
+      CA: "🇨🇦", CH: "🇨🇭", JP: "🇯🇵", MX: "🇲🇽", NL: "🇳🇱",
+      NO: "🇳🇴", RO: "🇷🇴", SG: "🇸🇬", US: "🇺🇸", PL: "🇵🇱", DE: "🇩🇪"
+    };
+
+    let SERVERS = [];
+    let activeCountry = "ALL";
+    let sessionSeconds = 24 * 3600 - 1;
+
+    function loadDot(load) {
+      if (load < 50) return "🟡";
+      if (load < 80) return "🟠";
+      return "🔴";
+    }
+
+    async function loadServers() {
+      const banner = document.getElementById("statusBanner");
+      try {
+        const res = await fetch(SERVERS_API_URL + "?t=" + Date.now());
+        if (!res.ok) throw new Error("Not found");
+        const data = await res.json();
+        if (!Array.isArray(data) || data.length === 0) throw new Error("Empty");
+        SERVERS = data;
+        banner.classList.remove("warn");
+        banner.textContent = `✅ ${SERVERS.length} سرور واقعی با IP دقیق بارگذاری شد! (${CHANNEL_ID})`;
+        renderPills();
+        renderServers();
+      } catch (e) {
+        banner.classList.add("warn");
+        banner.textContent =
+          `⚠️ فایل servers.json در مخزن WireGuard_vpnclientpro3 پیدا نشد یا خالی است. (${CHANNEL_ID})`;
+        renderPills();
+        renderServers();
+      }
+    }
+
+    function renderPills() {
+      const box = document.getElementById("countryPills");
+      const countries = ["ALL", ...new Set(SERVERS.map(s => s.country))];
+      box.innerHTML = "";
+      countries.forEach(code => {
+        const btn = document.createElement("button");
+        btn.className = "pill" + (code === activeCountry ? " active" : "");
+        btn.textContent = code === "ALL" ? "🌐 همه" : `${FLAG_MAP[code] || "🌍"} ${code}`;
+        btn.onclick = () => {
+          activeCountry = code;
+          renderPills();
+          renderServers();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderServers() {
+      const sel = document.getElementById("serverSelect");
+      if (SERVERS.length === 0) {
+        sel.innerHTML = `<option value="">ابتدا servers.json را در مخزن آپلود کنید</option>`;
+        return;
+      }
+      const list = activeCountry === "ALL"
+        ? SERVERS
+        : SERVERS.filter(s => s.country === activeCountry);
+
+      sel.innerHTML = list.map(s =>
+        `<option value="${s.name}">${loadDot(s.load || 0)} ${s.name} (${s.city || s.country}) [${s.load ?? 0}%] - ${s.ip}</option>`
+      ).join("");
+    }
+
+    function updateTimer() {
+      const h = String(Math.floor(sessionSeconds / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sessionSeconds % 3600) / 60)).padStart(2, "0");
+      const s = String(sessionSeconds % 60).padStart(2, "0");
+      document.getElementById("timer").textContent = `${h}:${m}:${s}`;
+      if (sessionSeconds > 0) sessionSeconds--;
+    }
+
+    function resetSession() {
+      sessionSeconds = 24 * 3600 - 1;
+      updateTimer();
+      loadServers();
+      showToast("سشن و سرورها بازنشانی شدند");
+    }
+
+    function generateConfig() {
+      const selectedName = document.getElementById("serverSelect").value;
+      const srv = SERVERS.find(s => s.name === selectedName);
+      if (!srv) {
+        showToast("سروری انتخاب نشده است!");
+        return;
+      }
+
+      const privateKey = srv.privkey || "YOUR_PROTON_PRIVATE_KEY_HERE";
+      const publicKey = srv.pubkey || "PROTON_SERVER_PUBLIC_KEY_HERE";
+
+      const conf = [
+        `# Channel: ${CHANNEL_ID}`,
+        `# Repo: WireGuard_vpnclientpro3`,
+        `# Server: ${srv.name} (${srv.city || srv.country}) [${srv.load ?? 0}%]`,
+        `[Interface]`,
+        `PrivateKey = ${privateKey}`,
+        `Address = ${srv.address || "10.2.0.2/32"}`,
+        `DNS = ${srv.dns || "10.2.0.1"}`,
+        `MTU = 1280`,
+        ``,
+        `[Peer]`,
+        `PublicKey = ${publicKey}`,
+        `AllowedIPs = 0.0.0.0/0, ::/0`,
+        `Endpoint = ${srv.ip}:${srv.port || 51820}`,
+        `PersistentKeepalive = 25`
+      ].join("\n");
+
+      document.getElementById("configText").value = conf;
+      document.getElementById("outputFile").textContent = `vpnclientpro3-${srv.name}.conf`;
+      document.getElementById("qrBox").classList.remove("show");
+      document.getElementById("outputBox").classList.add("show");
+    }
+
+    function copyConfig() {
+      const text = document.getElementById("configText").value;
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => showToast(`کپی شد! | ${CHANNEL_ID}`));
+    }
+
+    function downloadConfig() {
+      const text = document.getElementById("configText").value;
+      if (!text) return;
+      const name = document.getElementById("outputFile").textContent || "vpnclientpro3-proton.conf";
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function toggleQR() {
+      const box = document.getElementById("qrBox");
+      const text = document.getElementById("configText").value;
+      if (!text) return;
+      if (!box.classList.contains("show")) {
+        document.getElementById("qrImg").src =
+          "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(text);
+        box.classList.add("show");
+      } else {
+        box.classList.remove("show");
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    loadServers();
+    updateTimer();
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>
